@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center">
+            <h2 class="mb-4">{{ event.name }} - 证书查询</h2>
+            <div class="card p-4 shadow">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3 text-start">
+                        <label class="form-label">姓名</label>
+                        <input type="text" name="name" class="form-control" placeholder="请输入获得者姓名" required>
+                    </div>
+                    <div class="mb-3 text-start">
+                        <label class="form-label">证件号 / 学号 / 编号</label>
+                        <input type="text" name="identity_num" class="form-control" placeholder="请输入匹配的证件号或学号" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 btn-lg">查询</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

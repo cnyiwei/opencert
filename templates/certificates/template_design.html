@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    .canvas-container {
+        border: 1px solid #ccc;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        margin: 0 auto;
+    }
+
+    #toolbar button {
+        margin-bottom: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <!-- Sidebar Controls -->
+        <div class="col-md-2">
+            <div class="card p-3 sticky-top" style="top: 20px;">
+                <h5 class="mb-3">工具箱</h5>
+                <div id="toolbar" class="d-grid gap-2">
+                    <!-- Change Background -->
+                    <div class="mb-3">
+                        <label for="bgUpload" class="form-label btn btn-outline-info w-100">
+                            <i class="bi bi-image"></i> 更换背景 (Change Background)
+                        </label>
+                        <input type="file" id="bgUpload" accept="image/*" style="display: none;"
+                            onchange="uploadBackground(this)">
+                    </div>
+                    <hr>
+
+                    <button class="btn btn-outline-primary" onclick="insertPlaceholder('双击编辑文本', 'custom')">+
+                        添加文本框</button>
+                    <hr>
+                    <small class="text-muted">个人信息字段</small>
+                    <button class="btn btn-outline-secondary btn-sm w-100 mb-1"
+                        onclick="insertPlaceholder('{姓名}', '姓名')">+
+                        姓名</button>
+                    <button class="btn btn-outline-secondary btn-sm w-100 mb-1"
+                        onclick="insertPlaceholder('{证书编号}', '证书编号')">+
+                        证书编号</button>
+                    <button class="btn btn-outline-secondary btn-sm w-100 mb-1"
+                        onclick="insertPlaceholder('{所在单位}', '所在单位')">+
+                        所在单位</button>
+                    <hr>
+                    <small class="text-muted">活动信息字段</small>
+                    <button class="btn btn-outline-secondary btn-sm w-100 mb-1"
+                        onclick="insertPlaceholder('{活动名称}', '活动名称')">+
+                        活动名称</button>
+                    <button class="btn btn-outline-secondary btn-sm w-100 mb-1"
+                        onclick="insertPlaceholder('{活动日期}', '活动日期')">+
+                        活动日期</button>
+                    <button class="btn btn-outline-secondary btn-sm w-100 mb-1"
+                        onclick="insertPlaceholder('{课题}', '课题')">+
+                        课题/讲座题目</button>
+                    <button class="btn btn-outline-secondary btn-sm w-100 mb-1"
+                        onclick="insertPlaceholder('{主办方}', '主办方')">+
+                        主办方名称</button>
+                    <button class="btn btn-outline-secondary btn-sm w-100 mb-1"
+                        onclick="insertPlaceholder('{颁发日期}', '颁发日期')">+
+                        颁发日期</button>
+                    <hr>
+                    <button class="btn btn-outline-dark w-100" onclick="addQRCode()">+ 二维码占位符</button>
+                    <hr>
+                    <button class="btn btn-danger" onclick="deleteActiveObject()">删除选中</button>
+                </div>
+
+                <hr>
+                <div id="properties" style="display:none;">
+                    <h6>属性设置</h6>
+                    <!-- Text Alignment -->
+                    <div class="mb-2">
+                        <label>对齐方式</label>
+                        <div class="btn-group w-100" role="group">
+                            <button type="button" class="btn btn-sm btn-outline-secondary"
+                                onclick="setTextAlign('left')">左对齐</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary"
+                                onclick="setTextAlign('center')">居中</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary"
+                                onclick="setTextAlign('right')">右对齐</button>
+                        </div>
+                    </div>
+
+                    <div class="mb-2">
+                        <label>字体</label>
+                        <select id="fontFamily" class="form-select">
+                            <option value="SimHei">黑体 (默认)</option>
+                            <option value="Helvetica">Helvetica (英文)</option>
+                        </select>
+                    </div>
+
+                    <label>字体大小: <span id="font-val"></span></label>
+                    <input type="range" class="form-range" id="fontSize" min="10" max="100" step="1">
+
+                    <label>颜色</label>
+                    <input type="color" class="form-control form-control-color" id="fontColor">
+                </div>
+
+                <div class="d-grid gap-2 mt-4">
+                    <button class="btn btn-success" onclick="saveLayout()">保存设计</button>
+                    <a href="{% url 'template_list' %}" class="btn btn-link">返回列表</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Canvas Area -->
+        <div class="col-md-10 text-center bg-light p-4" style="overflow: auto;">
+            <div class="d-flex justify-content-center align-items-center mb-3 gap-2">
+                <span class="text-muted small">缩放: </span>
+                <button class="btn btn-sm btn-outline-secondary" onclick="setZoom(0.5)">50%</button>
+                <button class="btn btn-sm btn-outline-secondary" onclick="setZoom(0.75)">75%</button>
+                <button class="btn btn-sm btn-outline-primary" onclick="setZoom(1.0)">100%</button>
+                <button class="btn btn-sm btn-outline-secondary" onclick="setZoom(1.25)">125%</button>
+                <span id="zoomLevel" class="badge bg-secondary">100%</span>
+            </div>
+            <canvas id="c"></canvas>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/fabric.min.js' %}"></script>
+<script>
+    // Global config passed from backend
+    const CONFIG = {
+        bgImageUrl: '{{ template.background_image.url }}',
+        saveUrl: '{% url "save_template_layout" template.id %}',
+        bgUploadUrl: '{% url "update_background_image" template.id %}',
+        csrfToken: '{{ csrf_token }}',
+        initialLayout: {{ layout_json| safe }}
+    };
+</script>
+<script src="{% static 'js/template_designer.js' %}?v={% now 'U' %}"></script>
+{% endblock %}

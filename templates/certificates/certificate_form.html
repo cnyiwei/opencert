@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card p-4">
+                <h3>{% if cert %}编辑证书{% else %}新建证书{% endif %}</h3>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">获得者姓名</label>
+                        <input type="text" name="name" class="form-control" value="{{ cert.name }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">证书编号</label>
+                        <input type="text" name="cert_no" class="form-control" value="{{ cert.cert_no }}" required>
+                        <div class="form-text">同一活动下必须唯一</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">证件号/学号</label>
+                        <input type="text" name="identity_num" class="form-control" value="{{ cert.identity_num }}"
+                            required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">保存修改</button>
+                    <a href="{% url 'event_detail' cert.event.id %}" class="btn btn-link w-100 text-center mt-2">取消</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

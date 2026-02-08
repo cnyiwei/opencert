@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card p-4">
+                <h3>{% if event %}编辑活动{% else %}发布新活动{% endif %}</h3>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">活动名称</label>
+                        <input type="text" name="name" class="form-control" value="{{ event.name }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">活动日期</label>
+                        {# Format date for input type=date #}
+                        <input type="date" name="date" class="form-control" value="{{ event.date|date:'Y-m-d' }}"
+                            required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">描述</label>
+                        <textarea name="description" class="form-control" rows="3">{{ event.description }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">证书模板 (可选)</label>
+                        <select name="template" class="form-select">
+                            <option value="">-- 使用默认模板 --</option>
+                            {% for t in templates %}
+                            <option value="{{ t.id }}" {% if event and event.template_id == t.id %}selected{% endif %}>{{ t.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">如果不选择，将使用系统默认样式。</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">保存</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

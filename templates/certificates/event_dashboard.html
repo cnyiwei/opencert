@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>{{ event.name }} - 证书管理</h2>
+        <a href="{% url 'dashboard_home' %}" class="btn btn-secondary">返回控制台</a>
+    </div>
+
+    <div class="row mb-5">
+        <div class="col-md-12">
+            <div class="card p-4 bg-light">
+                <h5>批量导入证书</h5>
+                <p class="text-muted small">请上传CSV文件，格式: 姓名, 证书编号, 证件号, 所在单位(可选)</p>
+                <div class="mb-3">
+                    <a href="{% url 'download_csv_template' %}" class="btn btn-outline-info btn-sm">下载 CSV 导入模板</a>
+                </div>
+                <form method="post" enctype="multipart/form-data" class="d-flex gap-2">
+                    {% csrf_token %}
+                    <input type="file" name="csv_file" class="form-control" accept=".csv" required>
+                    <button type="submit" class="btn btn-primary">导入</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <h4>已颁发证书 ({{ certs.count }})</h4>
+    <table class="table table-striped mt-3">
+        <thead>
+            <tr>
+                <th>姓名</th>
+                <th>编号</th>
+                <th>颁发日期</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for cert in certs %}
+            <tr>
+                <td>{{ cert.name }}</td>
+                <td>{{ cert.cert_no }}</td>
+                <td>{{ cert.issue_date }}</td>
+                <td>
+                    <a href="{% url 'verify_cert' cert.uuid %}" target="_blank"
+                        class="btn btn-sm btn-info text-white">查看</a>
+                    <a href="{% url 'download_pdf' cert.uuid %}?v={% now 'U' %}" class="btn btn-sm btn-primary">下载</a>
+                    <a href="{% url 'certificate_edit' cert.id %}" class="btn btn-sm btn-outline-secondary">编辑</a>
+                    <a href="{% url 'certificate_delete' cert.id %}" class="btn btn-sm btn-outline-danger">删除</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">暂无证书</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

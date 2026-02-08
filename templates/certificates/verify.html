@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10 text-center mb-4">
+            <div class="mb-3">
+                <img src="{% static 'img/verified.png' %}" width="60" alt="Verified">
+                <span class="h3 text-success align-middle ms-2">证书有效 / Verified</span>
+            </div>
+            <p class="text-muted">该证书由 <strong>{{ cert.event.organization.name }}</strong> 颁发</p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <!-- Preview Column -->
+        <div class="col-md-8 mb-4">
+            <div class="card shadow">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">证书预览</h5>
+                    <a href="{% url 'download_pdf' cert.uuid %}?v={% now 'U' %}" class="btn btn-primary">
+                        <i class="bi bi-download"></i> 下载 PDF
+                    </a>
+                </div>
+                <div class="card-body p-0 text-center bg-light" style="overflow: hidden;">
+                    <canvas id="previewCanvas"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Details Column -->
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    获得者信息
+                </div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">
+                        <small class="text-muted d-block">姓名</small>
+                        <strong>{{ cert.name }}</strong>
+                    </li>
+                    <li class="list-group-item">
+                        <small class="text-muted d-block">证书编号</small>
+                        {{ cert.cert_no }}
+                    </li>
+                    <li class="list-group-item">
+                        <small class="text-muted d-block">所属活动</small>
+                        {{ cert.event.name }}
+                    </li>
+                    <li class="list-group-item">
+                        <small class="text-muted d-block">颁发日期</small>
+                        {{ cert.issue_date }}
+                    </li>
+                    {% if cert.event.topic %}
+                    <li class="list-group-item">
+                        <small class="text-muted d-block">课题/题目</small>
+                        {{ cert.event.topic }}
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+            <div class="mt-3 text-center">
+                <a href="{% url 'cert_search' cert.event.id %}" class="btn btn-link text-muted">返回查询页</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Fabric.js -->
+<!-- Fabric.js from BootCDN (Fast in China) -->
+<script src="{% static 'js/fabric.min.js' %}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Safe variable injection
+        var layoutConfig = {{ layout_json| safe
+    }};
+    var certData = {{ cert_data_json| safe }};
+    var bgImageUrl = "{% if cert.event.template.background_image %}{{ cert.event.template.background_image.url }}{% endif %}";
+
+    // Initial Canvas
+    var canvas = new fabric.Canvas('previewCanvas', {
+        selection: false, // Read only
+        hoverCursor: 'default',
+        width: 800,
+        height: 600,
+        backgroundColor: '#ffffff' // Default white
+    });
+
+    if (bgImageUrl) {
+        fabric.Image.fromURL(bgImageUrl, function (img) {
+            if (!img) {
+                console.error("Failed to load background image");
+                renderLayout(layoutConfig);
+                responsiveCanvas();
+                return;
+            }
+            // Set canvas size to image size
+            canvas.setWidth(img.width);
+            canvas.setHeight(img.height);
+            canvas.setBackgroundImage(img, canvas.renderAll.bind(canvas));
+
+            // Render content
+            renderLayout(layoutConfig);
+
+            // Fit to container
+            responsiveCanvas();
+        });
+    } else {
+        renderLayout(layoutConfig);
+        responsiveCanvas();
+    }
+
+    function renderLayout(layout) {
+        layout.forEach(item => {
+            if (item.type === 'i-text' || item.type === 'textbox') {
+                // Text replacement
+                let textContent = item.text || item.content_key || '';
+
+                // Simple replacement
+                for (const [key, value] of Object.entries(certData)) {
+                    textContent = textContent.split(key).join(value);
+                }
+
+                const textObj = new fabric.Textbox(textContent, {
+                    left: item.x,
+                    top: item.y,
+                    fontSize: item.fontSize,
+                    fill: item.color,
+                    fontFamily: item.fontFamily || 'SimHei',
+                    width: item.width || 300,
+                    splitByGrapheme: true,
+                    selectable: false,
+                    editable: false
+                });
+                canvas.add(textObj);
+            } else if (item.content_key === 'qrcode') {
+                // QR Code Placeholder in Preview (Actual QR is generated in Backend)
+                // We can try to show a generic QR or just a box
+                const rect = new fabric.Rect({
+                    left: item.x,
+                    top: item.y,
+                    width: item.width || 100,
+                    height: item.height || 100,
+                    fill: '#f0f0f0',
+                    stroke: '#000',
+                    selectable: false
+                });
+                canvas.add(rect);
+                const label = new fabric.Text('QR Code', {
+                    left: item.x + 10,
+                    top: item.y + (item.height / 2) - 10,
+                    fontSize: 14,
+                    selectable: false
+                });
+                canvas.add(label);
+            }
+        });
+    }
+
+    function responsiveCanvas() {
+        // Scale canvas to fit parent container
+        const container = canvas.wrapperEl.parentNode;
+        const ratio = container.clientWidth / canvas.getWidth();
+
+        if (ratio < 1) {
+            canvas.setZoom(ratio);
+            canvas.setWidth(canvas.getWidth() * ratio);
+            canvas.setHeight(canvas.getHeight() * ratio);
+        }
+    }
+
+    window.addEventListener('resize', responsiveCanvas);
+    });
+</script>
+{% endblock %}

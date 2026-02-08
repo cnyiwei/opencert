@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5 text-center">
+    <div class="alert alert-success d-inline-block px-5">
+        <h4 class="alert-heading">查询成功!</h4>
+        <p>找到以下证书信息</p>
+    </div>
+
+    <div class="row justify-content-center mt-4">
+        <div class="col-md-6">
+            <div class="card p-4 shadow-lg border-success">
+                <h3 class="mb-3">{{ cert.name }}</h3>
+                <p><strong>活动:</strong> {{ event.name }}</p>
+                <p><strong>证书编号:</strong> {{ cert.cert_no }}</p>
+                <p><strong>颁发日期:</strong> {{ cert.issue_date }}</p>
+
+                <hr>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'verify_cert' cert.uuid %}" class="btn btn-outline-primary">在线验证页面</a>
+                    <a href="{% url 'download_pdf' cert.uuid %}?v={% now 'U' %}" class="btn btn-success btn-lg">下载证书
+                        PDF</a>
+                </div>
+            </div>
+            <a href="{% url 'cert_search' event.id %}" class="btn btn-link mt-3">返回继续查询</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
