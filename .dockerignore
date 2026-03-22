@@ -1,0 +1,15 @@
+.git
+.gitignore
+.dockerignore
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.DS_Store
+db.sqlite3
+media/
+static/
+node_modules/
+.env
+.trae/

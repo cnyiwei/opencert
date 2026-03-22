@@ -1,0 +1,11 @@
+services:
+  web:
+    build: .
+    command: sh -c "python download_assets.py && python manage.py runserver 0.0.0.0:80"
+    volumes:
+      - .:/app
+    ports:
+      - "8082:80"
+    environment:
+      - DEBUG=1
+      - PYTHONUNBUFFERED=1
