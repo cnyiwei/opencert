@@ -85,6 +85,7 @@ python manage.py runserver
 
 访问 http://127.0.0.1:8000 即可开始使用。
 
+<<<<<<< HEAD
 
 ## 🐳 Docker 部署
 
@@ -97,6 +98,8 @@ python manage.py runserver
 2. **访问应用**:
    访问 http://localhost 即可开始使用。
 
+=======
+>>>>>>> 7d2df3a74bdd71ab4cd8ed0d111941a9db14aa14
 ## 📂 项目结构
 
 ```
